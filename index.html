@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SONORA — Premium Music Player</title>
+  <meta name="description" content="SONORA is a modern, responsive web music streaming player built with HTML5 Audio API, CSS3 glassmorphism, and Vanilla JavaScript." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%238B5CF6'/%3E%3Cpath d='M9 19V13M13.5 22V10M18 20V12M22.5 17V15' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- LEFT SIDEBAR -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-header">
+        <a href="#home" class="brand" aria-label="SONORA Home">
+          <span class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="sonoraGrad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#8B5CF6" />
+                  <stop offset="100%" stop-color="#06B6D4" />
+                </linearGradient>
+              </defs>
+              <rect width="32" height="32" rx="9" fill="url(#sonoraGrad)" />
+              <path d="M9 19V13M13.5 22V10M18 20V12M22.5 17V15" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="brand-text">SONORA</span>
+        </a>
+        <button id="closeSidebarBtn" class="icon-btn mobile-only" aria-label="Close navigation menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Main menu">
+        <p class="nav-label">Menu</p>
+        <ul class="nav-list">
+          <li>
+            <button class="nav-item active" data-view="home" aria-current="page">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z" stroke-linejoin="round"/></svg>
+              <span>Home</span>
+            </button>
+          </li>
+          <li>
+            <button class="nav-item" data-view="discover">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5 5-2z" stroke-linejoin="round"/></svg>
+              <span>Discover</span>
+            </button>
+          </li>
+          <li>
+            <button class="nav-item" data-view="library">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2zM14 19V9a2 2 0 012-2h2a2 2 0 012 2v10a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+              <span>Your Library</span>
+            </button>
+          </li>
+          <li>
+            <button class="nav-item" data-view="favorites">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7.5-4.35-9.5-9.5C1.1 7.8 3.6 4.5 7 4.5c2 0 3.7 1 5 2.5 1.3-1.5 3-2.5 5-2.5 3.4 0 5.9 3.3 4.5 7-2 5.15-9.5 9.5-9.5 9.5z" stroke-linejoin="round"/></svg>
+              <span>Favorites</span>
+              <span id="favoritesCountBadge" class="nav-badge">0</span>
+            </button>
+          </li>
+        </ul>
+
+        <p class="nav-label">Playlists</p>
+        <ul id="sidebarPlaylists" class="nav-list playlist-nav" aria-label="Playlists">
+          <!-- Populated dynamically by script.js -->
+        </ul>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="audio-status-pill">
+          <span class="status-dot"></span>
+          <span>Lossless Web Audio</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main id="mainContent" class="main-content" tabindex="-1">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="openSidebarBtn" class="icon-btn mobile-only" aria-label="Open navigation menu" aria-controls="sidebar" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round"/></svg>
+          </button>
+
+          <div class="search-box" role="search">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5" stroke-linecap="round"/></svg>
+            <input
+              type="search"
+              id="searchInput"
+              class="search-input"
+              placeholder="Search songs, artists, or playlists..."
+              aria-label="Search songs, artists, or playlists"
+              autocomplete="off"
+            />
+            <button id="clearSearchBtn" class="search-clear hidden" aria-label="Clear search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button id="shortcutsBtn" class="pill-btn" aria-label="View keyboard shortcuts" title="Keyboard shortcuts">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8" stroke-linecap="round"/></svg>
+            <span class="hide-sm">Shortcuts</span>
+          </button>
+        </div>
+      </header>
+
+      <div id="viewContainer" class="view-container">
+        <!-- HOME VIEW -->
+        <section id="view-home" class="view active" aria-labelledby="welcomeHeading">
+          <div class="welcome-row">
+            <div>
+              <p class="eyebrow">SONORA STREAMING</p>
+              <h1 id="welcomeHeading" class="welcome-heading">Good evening</h1>
+            </div>
+          </div>
+
+          <!-- Featured Playlist / Album Hero -->
+          <article class="featured-hero" aria-label="Featured playlist">
+            <div class="featured-bg-glow" aria-hidden="true"></div>
+            <div class="featured-art-wrap">
+              <img src="assets/images/midnight-horizon.png" alt="Midnight Horizons featured playlist cover" class="featured-art" />
+            </div>
+            <div class="featured-info">
+              <span class="featured-tag">FEATURED PLAYLIST</span>
+              <h2 class="featured-title">Midnight Horizons</h2>
+              <p class="featured-desc">
+                Atmospheric synthwave, warm analog pads, and nocturnal downtempo instrumentals curated for late-night focus.
+              </p>
+              <div class="featured-meta">
+                <span>12 Original Tracks</span>
+                <span aria-hidden="true">•</span>
+                <span id="featuredTotalDuration">6 min 17 sec</span>
+                <span aria-hidden="true">•</span>
+                <span>Royalty-Free WAV</span>
+              </div>
+              <div class="featured-actions">
+                <button id="playFeaturedBtn" class="btn-primary">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                  <span>Play All</span>
+                </button>
+                <button id="shuffleFeaturedBtn" class="btn-glass">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Shuffle</span>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Recently Played -->
+          <section class="content-section" aria-labelledby="recentHeading">
+            <div class="section-header">
+              <h2 id="recentHeading" class="section-title">Recently Played</h2>
+              <button id="clearRecentBtn" class="text-btn hidden">Clear history</button>
+            </div>
+            <div id="recentlyPlayedGrid" class="recent-grid">
+              <!-- Populated dynamically -->
+            </div>
+          </section>
+
+          <!-- Trending Tracks -->
+          <section class="content-section" aria-labelledby="trendingHeading">
+            <div class="section-header">
+              <h2 id="trendingHeading" class="section-title">Trending Tracks</h2>
+              <button class="text-btn" data-jump-view="library">See all</button>
+            </div>
+            <div id="trendingTracksList" class="track-list" role="list">
+              <!-- Populated dynamically -->
+            </div>
+          </section>
+
+          <!-- Playlist Cards -->
+          <section class="content-section" aria-labelledby="playlistsHeading">
+            <div class="section-header">
+              <h2 id="playlistsHeading" class="section-title">Curated Playlists</h2>
+            </div>
+            <div id="playlistCardsGrid" class="cards-grid">
+              <!-- Populated dynamically -->
+            </div>
+          </section>
+        </section>
+
+        <!-- DISCOVER VIEW -->
+        <section id="view-discover" class="view" aria-labelledby="discoverHeading">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">EXPLORE SOUNDS</p>
+              <h1 id="discoverHeading" class="page-heading">Discover</h1>
+            </div>
+          </div>
+          <div id="genreFilters" class="filter-pills" role="tablist" aria-label="Filter by genre">
+            <button class="filter-pill active" data-genre="All" role="tab" aria-selected="true">All</button>
+            <button class="filter-pill" data-genre="Synthwave" role="tab" aria-selected="false">Synthwave</button>
+            <button class="filter-pill" data-genre="Lo-Fi" role="tab" aria-selected="false">Lo-Fi</button>
+            <button class="filter-pill" data-genre="Ambient" role="tab" aria-selected="false">Ambient</button>
+            <button class="filter-pill" data-genre="Electronic" role="tab" aria-selected="false">Electronic</button>
+          </div>
+          <div id="discoverGrid" class="cards-grid">
+            <!-- Populated dynamically -->
+          </div>
+        </section>
+
+        <!-- YOUR LIBRARY VIEW -->
+        <section id="view-library" class="view" aria-labelledby="libraryHeading">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">COLLECTION</p>
+              <h1 id="libraryHeading" class="page-heading">Your Library</h1>
+            </div>
+            <button id="playLibraryBtn" class="btn-primary btn-sm">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+              <span>Play Library</span>
+            </button>
+          </div>
+          <div id="libraryTracksList" class="track-list" role="list">
+            <!-- Populated dynamically -->
+          </div>
+        </section>
+
+        <!-- FAVORITES VIEW -->
+        <section id="view-favorites" class="view" aria-labelledby="favoritesHeading">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">LIKED SONGS</p>
+              <h1 id="favoritesHeading" class="page-heading">Favorites</h1>
+            </div>
+            <button id="playFavoritesBtn" class="btn-primary btn-sm hidden">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+              <span>Play Favorites</span>
+            </button>
+          </div>
+          <div id="favoritesList" class="track-list" role="list">
+            <!-- Populated dynamically -->
+          </div>
+        </section>
+
+        <!-- PLAYLIST DETAIL VIEW -->
+        <section id="view-playlist" class="view" aria-labelledby="playlistDetailTitle">
+          <div class="playlist-banner">
+            <img id="playlistDetailCover" src="assets/images/midnight-horizon.png" alt="Playlist cover" class="playlist-banner-art" />
+            <div class="playlist-banner-info">
+              <span class="featured-tag">PLAYLIST</span>
+              <h1 id="playlistDetailTitle" class="page-heading">Playlist</h1>
+              <p id="playlistDetailDesc" class="featured-desc"></p>
+              <div class="featured-actions">
+                <button id="playPlaylistBtn" class="btn-primary">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                  <span>Play Playlist</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div id="playlistDetailTracks" class="track-list" role="list">
+            <!-- Populated dynamically -->
+          </div>
+        </section>
+
+        <!-- SEARCH RESULTS VIEW -->
+        <section id="view-search" class="view" aria-labelledby="searchHeading">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">SEARCH RESULTS</p>
+              <h1 id="searchHeading" class="page-heading">Results</h1>
+            </div>
+          </div>
+          <div id="searchResultsContainer">
+            <!-- Populated dynamically -->
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- BOTTOM STICKY MUSIC PLAYER -->
+    <footer class="player-bar" role="region" aria-label="Music player controls">
+      <!-- Track Info -->
+      <div class="player-track">
+        <div class="player-art-wrap">
+          <img id="playerArt" src="assets/images/midnight-horizon.png" alt="Current track artwork" class="player-art" />
+        </div>
+        <div class="player-meta">
+          <div id="playerTitle" class="player-title">Midnight Horizon</div>
+          <div id="playerArtist" class="player-artist">Aetheris</div>
+        </div>
+        <button id="playerFavBtn" class="icon-btn fav-btn" aria-label="Add current song to favorites" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7.5-4.35-9.5-9.5C1.1 7.8 3.6 4.5 7 4.5c2 0 3.7 1 5 2.5 1.3-1.5 3-2.5 5-2.5 3.4 0 5.9 3.3 4.5 7-2 5.15-9.5 9.5-9.5 9.5z" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+
+      <!-- Playback Controls & Progress -->
+      <div class="player-center">
+        <div class="player-controls">
+          <button id="shuffleBtn" class="icon-btn control-secondary" aria-label="Toggle shuffle" aria-pressed="false" title="Shuffle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button id="prevBtn" class="icon-btn control-nav" aria-label="Previous track" title="Previous">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+          </button>
+          <button id="playPauseBtn" class="play-pause-btn" aria-label="Play" title="Play / Pause (Space)">
+            <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            <svg id="pauseIcon" class="hidden" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+          </button>
+          <button id="nextBtn" class="icon-btn control-nav" aria-label="Next track" title="Next">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zm-10 12l8.5-6L6 6z"/></svg>
+          </button>
+          <button id="repeatBtn" class="icon-btn control-secondary" aria-label="Repeat mode: off" title="Repeat (Off / Playlist / Song)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>
+            <span id="repeatOneBadge" class="repeat-badge hidden">1</span>
+          </button>
+        </div>
+
+        <div class="progress-row">
+          <span id="currentTime" class="time-label">0:00</span>
+          <div
+            id="progressBar"
+            class="progress-bar"
+            role="slider"
+            tabindex="0"
+            aria-label="Seek audio position"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+          >
+            <div class="progress-track">
+              <div id="progressFill" class="progress-fill"></div>
+              <div id="progressThumb" class="progress-thumb"></div>
+            </div>
+          </div>
+          <span id="totalDuration" class="time-label">0:00</span>
+        </div>
+      </div>
+
+      <!-- Volume Controls -->
+      <div class="player-right">
+        <button id="muteBtn" class="icon-btn" aria-label="Mute audio" aria-pressed="false" title="Mute / Unmute">
+          <svg id="volHighIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z" stroke-linejoin="round"/><path d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" stroke-linecap="round"/></svg>
+          <svg id="volMuteIcon" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z" stroke-linejoin="round"/><path d="M23 9l-6 6M17 9l6 6" stroke-linecap="round"/></svg>
+        </button>
+        <div class="volume-wrap">
+          <input
+            type="range"
+            id="volumeSlider"
+            class="volume-slider"
+            min="0"
+            max="1"
+            step="0.01"
+            value="0.8"
+            aria-label="Volume"
+          />
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Keyboard Shortcuts Modal -->
+  <div id="shortcutsModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="shortcutsModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="shortcutsModalTitle">Keyboard Shortcuts</h2>
+        <button id="closeShortcutsBtn" class="icon-btn" aria-label="Close shortcuts dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <ul class="shortcuts-list">
+        <li><span>Play / Pause</span><kbd>Space</kbd></li>
+        <li><span>Seek Forward (+5s)</span><kbd>→</kbd></li>
+        <li><span>Seek Backward (-5s)</span><kbd>←</kbd></li>
+        <li><span>Volume Up (+10%)</span><kbd>↑</kbd></li>
+        <li><span>Volume Down (-10%)</span><kbd>↓</kbd></li>
+      </ul>
+    </div>
+  </div>
+
+  <script src="js/script.js"></script>
+</body>
+</html>
+
